@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { toast } from 'react-toastify';
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { OrderService } from "../../services/order.service";
@@ -33,12 +34,6 @@ export default function Checkout() {
     setError("");
     setLoading(true);
 
-    if (!user) {
-      setError("Please login to place an order");
-      setLoading(false);
-      return;
-    }
-
     if (cart.length === 0) {
       setError("Your cart is empty");
       setLoading(false);
@@ -46,21 +41,46 @@ export default function Checkout() {
     }
 
     try {
-      const orderData = {
-        currency: "TND",
-        shippingFullName: formData.shippingFullName,
-        shippingPhone: formData.shippingPhone,
-        shippingAddressLine1: formData.shippingAddressLine1,
-        shippingAddressLine2: formData.shippingAddressLine2 || undefined,
-        shippingCity: formData.shippingCity,
-        shippingState: formData.shippingState || undefined,
-        shippingPostalCode: formData.shippingPostalCode,
-        shippingCountry: formData.shippingCountry
-      };
+      if (user) {
+        // Logged in user - create order normally
+        const orderData = {
+          currency: "TND",
+          shippingFullName: formData.shippingFullName,
+          shippingPhone: formData.shippingPhone,
+          shippingAddressLine1: formData.shippingAddressLine1,
+          shippingAddressLine2: formData.shippingAddressLine2 || undefined,
+          shippingCity: formData.shippingCity,
+          shippingState: formData.shippingState || undefined,
+          shippingPostalCode: formData.shippingPostalCode,
+          shippingCountry: formData.shippingCountry
+        };
 
-      const response = await OrderService.createOrder(orderData);
-      clearCart();
-      navigate(`/orders`);
+        await OrderService.createOrder(orderData);
+        clearCart();
+        navigate(`/orders`);
+      } else {
+        // Guest user - create actual guest order
+        const guestOrderData = {
+          currency: "TND",
+          shippingFullName: formData.shippingFullName,
+          shippingPhone: formData.shippingPhone,
+          shippingAddressLine1: formData.shippingAddressLine1,
+          shippingAddressLine2: formData.shippingAddressLine2 || undefined,
+          shippingCity: formData.shippingCity,
+          shippingState: formData.shippingState || undefined,
+          shippingPostalCode: formData.shippingPostalCode,
+          shippingCountry: formData.shippingCountry,
+          items: cart.map(item => ({
+            productId: item.productId,
+            quantity: item.quantity
+          }))
+        };
+
+        await OrderService.createGuestOrder(guestOrderData);
+        clearCart();
+        toast.success('Order placed successfully! Thank you for your purchase.');
+        navigate("/");
+      }
     } catch (error: any) {
       setError(error.response?.data?.message || "Failed to create order");
     } finally {
@@ -68,45 +88,33 @@ export default function Checkout() {
     }
   };
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="bg-slate-800 p-8 rounded-lg">
-          <h2 className="text-2xl font-bold text-white mb-4">Login Required</h2>
-          <p className="text-gray-300 mb-4">Please login to proceed with checkout</p>
-          <button
-            onClick={() => navigate("/login")}
-            className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white"
-          >
-            Login
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (cart.length === 0) {
-    return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="bg-slate-800 p-8 rounded-lg">
-          <h2 className="text-2xl font-bold text-white mb-4">Cart is Empty</h2>
-          <p className="text-gray-300 mb-4">Add some items to your cart before checkout</p>
-          <button
-            onClick={() => navigate("/products")}
-            className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white"
-          >
-            Continue Shopping
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-gray-900 p-6">
       <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold text-white mb-8">Checkout</h1>
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-3xl font-bold text-white">Checkout</h1>
+          {!user && (
+            <div className="text-sm text-gray-300">
+              <span>Guest Checkout | </span>
+              <Link to="/login" className="text-blue-400 hover:text-blue-300">
+                Login for order tracking
+              </Link>
+            </div>
+          )}
+        </div>
         
+        {cart.length === 0 ? (
+          <div className="bg-slate-800 p-8 rounded-lg text-center">
+            <h2 className="text-2xl font-bold text-white mb-4">Cart is Empty</h2>
+            <p className="text-gray-300 mb-4">Add some items to your cart before checkout</p>
+            <button
+              onClick={() => navigate("/products")}
+              className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white"
+            >
+              Continue Shopping
+            </button>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Shipping & Payment Form */}
           <div className="bg-slate-800 rounded-lg p-6">
@@ -302,6 +310,7 @@ export default function Checkout() {
             </div>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

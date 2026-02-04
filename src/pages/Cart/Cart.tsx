@@ -6,18 +6,6 @@ export default function Cart() {
   const { cart, loading, updateCartItem, removeFromCart, clearCart } = useCart();
   const { user } = useAuth();
 
-  if (!user) {
-    return (
-      <div className="p-6 text-center">
-        <h1 className="text-2xl text-white mb-4">Shopping Cart</h1>
-        <p className="text-gray-400 mb-4">Please login to view your cart</p>
-        <Link to="/login" className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white">
-          Login
-        </Link>
-      </div>
-    );
-  }
-
   if (loading) {
     return (
       <div className="p-6 text-center">
@@ -28,6 +16,7 @@ export default function Cart() {
   }
 
   const total = cart.reduce((sum, item) => {
+    if (!item.product) return sum;
     const price = parseFloat(item.product.price);
     const discountedPrice = item.product.discount > 0 
       ? price * (1 - item.product.discount / 100) 
@@ -70,6 +59,7 @@ export default function Cart() {
       ) : (
         <div className="space-y-4">
           {cart.map((item) => {
+            if (!item.product) return null;
             const price = parseFloat(item.product.price);
             const discountedPrice = item.product.discount > 0 
               ? price * (1 - item.product.discount / 100) 
@@ -80,18 +70,18 @@ export default function Cart() {
                 <div className="flex gap-4">
                   <div className="w-20 h-20 flex-shrink-0">
                     <img 
-                      src={item.product.images[0] || 'https://via.placeholder.com/80'} 
-                      alt={item.product.title}
+                      src={item.product?.images?.[0] || 'https://via.placeholder.com/80'} 
+                      alt={item.product?.title || 'Product'}
                       className="w-full h-full object-cover rounded"
                     />
                   </div>
                   
                   <div className="flex-1">
-                    <h3 className="text-white font-semibold">{item.product.title}</h3>
-                    <p className="text-gray-400 text-sm">{item.product.brand?.name}</p>
+                    <h3 className="text-white font-semibold">{item.product?.title || 'Product'}</h3>
+                    <p className="text-gray-400 text-sm">{item.product?.brand?.name || ''}</p>
                     
                     <div className="flex items-center gap-2 mt-1">
-                      {item.product.discount > 0 ? (
+                      {item.product?.discount > 0 ? (
                         <>
                           <span className="text-green-400 font-bold">
                             ${discountedPrice.toFixed(2)}

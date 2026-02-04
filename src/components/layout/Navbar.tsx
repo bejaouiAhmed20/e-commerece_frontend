@@ -33,12 +33,14 @@ export default function Navbar() {
               Home
             </Link>
             
-            <Link 
-              to="/orders" 
-              className="hover:text-blue-400 transition-colors"
-            >
-              Orders
-            </Link>
+            {user && (
+              <Link 
+                to="/orders" 
+                className="hover:text-blue-400 transition-colors"
+              >
+                Orders
+              </Link>
+            )}
             
             <Link 
               to="/cart" 

@@ -13,6 +13,19 @@ export const OrderService = {
     shippingCountry?: string;
   }) => api.post("/orders", data),
   
+  createGuestOrder: (data: {
+    currency?: string;
+    shippingFullName: string;
+    shippingPhone: string;
+    shippingAddressLine1: string;
+    shippingAddressLine2?: string;
+    shippingCity: string;
+    shippingState?: string;
+    shippingPostalCode: string;
+    shippingCountry?: string;
+    items: Array<{ productId: number; quantity: number }>;
+  }) => api.post("/orders/guest", data),
+  
   getOrders: (params?: {
     page?: number;
     limit?: number;

@@ -1,6 +1,7 @@
 import type { Product } from "../../types/product";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
+import { toast } from 'react-toastify';
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 
@@ -9,15 +10,12 @@ export default function ProductCard({ product }: { product: Product }) {
   const { user } = useAuth();
 
   const handleAddToCart = async () => {
-    if (!user) {
-      alert('Please login to add items to cart');
-      return;
-    }
     try {
       await addToCart(product.id, 1);
+      toast.success(`${product.title} added to cart!`);
     } catch (error) {
       console.error('Failed to add to cart:', error);
-      alert('Failed to add item to cart');
+      toast.error('Failed to add item to cart');
     }
   };
 
@@ -25,6 +23,11 @@ export default function ProductCard({ product }: { product: Product }) {
   const discountedPrice = product.discount > 0 
     ? displayPrice * (1 - product.discount / 100) 
     : displayPrice;
+
+  // Parse images array if it's a string
+  const images = typeof product.images === 'string' 
+    ? JSON.parse(product.images.replace(/[{}]/g, '')) 
+    : product.images || [];
 
   return (
     <motion.div
@@ -39,7 +42,7 @@ export default function ProductCard({ product }: { product: Product }) {
       
       <div className="aspect-square mb-3">
         <img 
-          src={product.images[0] || 'https://via.placeholder.com/300'} 
+          src={images[0] || 'https://via.placeholder.com/300'} 
           alt={product.title}
           className="w-full h-full object-cover rounded-lg" 
         />

@@ -5,6 +5,15 @@ export const AdminService = {
   createProduct: (data: any) => api.post("/admin/products", data),
   updateProduct: (id: number, data: any) => api.patch(`/admin/products/${id}`, data),
   deleteProduct: (id: number) => api.delete(`/admin/products/${id}`),
+  uploadProductImages: (id: number, files: FileList) => {
+    const formData = new FormData();
+    Array.from(files).forEach(file => {
+      formData.append('images', file);
+    });
+    return api.post(`/admin/products/${id}/images`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+  },
   
   // Brands
   createBrand: (data: { name: string; slug: string }) => api.post("/admin/brands", data),

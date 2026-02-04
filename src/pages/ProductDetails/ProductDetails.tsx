@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { toast } from 'react-toastify';
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import type { Product } from "../../types/product";
@@ -34,18 +35,14 @@ export default function ProductDetails() {
   }, [id]);
 
   const handleAddToCart = async () => {
-    if (!user) {
-      alert('Please login to add items to cart');
-      return;
-    }
     if (!product) return;
     
     try {
       await addToCart(product.id, 1);
-      alert('Product added to cart!');
+      toast.success('Product added to cart!');
     } catch (error) {
       console.error('Failed to add to cart:', error);
-      alert('Failed to add item to cart');
+      toast.error('Failed to add item to cart');
     }
   };
 
@@ -71,6 +68,11 @@ export default function ProductDetails() {
     ? displayPrice * (1 - product.discount / 100) 
     : displayPrice;
 
+  // Parse images array if it's a string
+  const images = typeof product.images === 'string' 
+    ? JSON.parse(product.images.replace(/[{}]/g, '')) 
+    : product.images || [];
+
   return (
     <div className="p-6 max-w-6xl mx-auto">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -78,14 +80,14 @@ export default function ProductDetails() {
         <div className="space-y-4">
           <div className="aspect-square">
             <img 
-              src={product.images[selectedImage] || 'https://via.placeholder.com/500'} 
+              src={images[selectedImage] || 'https://via.placeholder.com/500'} 
               alt={product.title}
               className="w-full h-full object-cover rounded-lg"
             />
           </div>
-          {product.images.length > 1 && (
+          {images.length > 1 && (
             <div className="flex gap-2 overflow-x-auto">
-              {product.images.map((image, index) => (
+              {images.map((image, index) => (
                 <button
                   key={index}
                   onClick={() => setSelectedImage(index)}
@@ -177,11 +179,10 @@ export default function ProductDetails() {
 
           <button
             onClick={handleAddToCart}
-            disabled={cartLoading || product.stock === 0 || !user}
+            disabled={cartLoading || product.stock === 0}
             className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed px-6 py-3 rounded-lg text-white font-semibold transition-colors"
           >
             {cartLoading ? 'Adding...' : 
-             !user ? 'Login to Add to Cart' :
              product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
           </button>
         </div>

@@ -90,12 +90,17 @@ export default function Orders() {
   if (!user) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="bg-slate-800 p-8 rounded-lg">
-          <h2 className="text-2xl font-bold text-white mb-4">Access Denied</h2>
-          <p className="text-gray-300 mb-4">Please login to view your orders</p>
-          <Link to="/login" className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white">
-            Login
-          </Link>
+        <div className="bg-slate-800 p-8 rounded-lg text-center">
+          <h2 className="text-2xl font-bold text-white mb-4">Login Required</h2>
+          <p className="text-gray-300 mb-4">Please login to view your order history</p>
+          <div className="flex gap-4 justify-center">
+            <Link to="/login" className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded text-white">
+              Login
+            </Link>
+            <Link to="/products" className="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded text-white">
+              Continue Shopping
+            </Link>
+          </div>
         </div>
       </div>
     );

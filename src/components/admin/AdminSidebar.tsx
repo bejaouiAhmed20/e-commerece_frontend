@@ -1,15 +1,24 @@
 import { Link, useLocation } from "react-router-dom";
+import {
+  ChartBarIcon,
+  CubeIcon,
+  TagIcon,
+  FolderIcon,
+  ShoppingCartIcon,
+  UsersIcon,
+  HomeIcon
+} from '@heroicons/react/24/outline';
 
 export default function AdminSidebar() {
   const location = useLocation();
 
   const menuItems = [
-    { path: "/admin", label: "Dashboard", icon: "📊" },
-    { path: "/admin/products", label: "Products", icon: "📦" },
-    { path: "/admin/brands", label: "Brands", icon: "🏷️" },
-    { path: "/admin/categories", label: "Categories", icon: "📂" },
-    { path: "/admin/orders", label: "Orders", icon: "🛒" },
-    { path: "/admin/users", label: "Users", icon: "👥" },
+    { path: "/admin", label: "Dashboard", icon: ChartBarIcon },
+    { path: "/admin/products", label: "Products", icon: CubeIcon },
+    { path: "/admin/brands", label: "Brands", icon: TagIcon },
+    { path: "/admin/categories", label: "Categories", icon: FolderIcon },
+    { path: "/admin/orders", label: "Orders", icon: ShoppingCartIcon },
+    { path: "/admin/users", label: "Users", icon: UsersIcon },
   ];
 
   return (
@@ -19,20 +28,23 @@ export default function AdminSidebar() {
       </div>
       
       <nav className="space-y-2">
-        {menuItems.map((item) => (
-          <Link
-            key={item.path}
-            to={item.path}
-            className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-              location.pathname === item.path
-                ? "bg-blue-600 text-white"
-                : "text-gray-300 hover:bg-slate-700 hover:text-white"
-            }`}
-          >
-            <span className="text-lg">{item.icon}</span>
-            <span>{item.label}</span>
-          </Link>
-        ))}
+        {menuItems.map((item) => {
+          const IconComponent = item.icon;
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                location.pathname === item.path
+                  ? "bg-blue-600 text-white"
+                  : "text-gray-300 hover:bg-slate-700 hover:text-white"
+              }`}
+            >
+              <IconComponent className="w-5 h-5" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
       </nav>
       
       <div className="mt-8 pt-8 border-t border-slate-700">
@@ -40,7 +52,7 @@ export default function AdminSidebar() {
           to="/"
           className="flex items-center gap-3 px-4 py-3 text-gray-300 hover:bg-slate-700 hover:text-white rounded-lg transition-colors"
         >
-          <span className="text-lg">🏠</span>
+          <HomeIcon className="w-5 h-5" />
           <span>Back to Store</span>
         </Link>
       </div>
